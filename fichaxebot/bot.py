@@ -19,6 +19,7 @@ from fichaxebot.commands.help import publish_command_menu, show_help
 from fichaxebot.webapp_controller.absences import register_absences
 from fichaxebot.config import get_config
 from fichaxebot.access_control import restrict_to_chat
+from fichaxebot.error_report import report_error
 from fichaxebot.plugins import plugin_warning, register_plugins
 from fichaxebot.update_log import register_update_logging
 from fichaxebot.usc_api import UscWebSession
@@ -41,6 +42,7 @@ async def _run_bot() -> None:
     scheduler = TaskScheduler(appconfig.telegram_chat_id)
     app = ApplicationBuilder().token(TOKEN).build()
     register_update_logging(app)
+    app.add_error_handler(report_error)
     restrict_to_chat(app, appconfig.telegram_chat_id)
     register_vacation_confirmation(app)
     register_absences(app)

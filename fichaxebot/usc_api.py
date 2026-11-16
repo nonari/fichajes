@@ -3,11 +3,13 @@ from threading import RLock
 from typing import Final
 
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
+from urllib3.exceptions import HTTPError as DriverConnectionError
 from webdriver_manager.chrome import ChromeDriverManager
 
 from fichaxebot.config import get_config
@@ -54,6 +56,7 @@ class UscWebSession:
 
     def __init__(self, headless: bool = True):
         self._lock = RLock()
+        self._headless = headless
         self.driver = self._create_driver(headless=headless)
         self.wait = WebDriverWait(self.driver, 20)
         self.config = get_config()
@@ -166,6 +169,19 @@ class UscWebSession:
             options=options
         )
 
+    def _ensure_browser_alive(self) -> None:
+        """Replace the browser if chromedriver died or Chrome crashed since the last request."""
+        try:
+            self.driver.current_url
+        except (WebDriverException, DriverConnectionError) as exc:
+            first_line = (str(exc).strip().splitlines() or [""])[0]  # skip chromedriver's native stack
+            logger.warning("Browser is not responding (%s: %s); starting a new one",
+                           type(exc).__name__, first_line)
+            self.close()  # reaps the dead chromedriver process
+            self.driver = self._create_driver(headless=self._headless)
+            self.wait = WebDriverWait(self.driver, 20)
+            logger.info("New browser started")
+
     def _ensure_access_to(self, url: str) -> None:
         """
         Ensures access to the protected URL `url`.
@@ -179,6 +195,7 @@ class UscWebSession:
                redirects back to the service
         """
 
+        self._ensure_browser_alive()
         logger.info(f"Requesting protected resource: {url}")
         self.driver.get(url)
         time.sleep(0.4)
