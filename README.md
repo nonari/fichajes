@@ -55,7 +55,8 @@ The optional [`congreso_dieta` plugin](docs/congreso_dieta.md) automates congres
 
 ### Clocking in and out (`marcaje` plugin)
 
-`/marcar`, `/pendientes`, `/cancelar`, the daily question and automatic checkout come from the `marcaje` plugin.
+`/marcar` (including `/marcar pendientes` and `/marcar cancelar`), the daily question and automatic checkout come
+from the `marcaje` plugin.
 The example configuration enables it with `"plugins": ["marcaje"]`; remove it from the list to run the bot without
 marking (`/marcajes` and the startup summary of today's records are part of the core and stay available). Its
 settings go in `plugin_config.marcaje`; the section and every setting in it are optional:
@@ -145,10 +146,10 @@ Send commands in your private chat:
 | `/vacaciones` | Select a balance year, vacation type, and dates, then press **Solicitar en USC** to submit. With `read_only: true` it stops before the final submission. |
 | `/marcar entrada` or `/marcar salida` | Clock in/out; with `read_only: true` it only checks that the mark is allowed. |
 | `/marcar entrada 09:00` | Schedule a mark for a future time today. |
-| `/pendientes` | List scheduled marks. |
-| `/cancelar` | Cancel scheduled marks. |
+| `/marcar pendientes` | List scheduled marks. |
+| `/marcar cancelar` | Cancel scheduled marks. |
 
-`/marcar`, `/pendientes` and `/cancelar` are available while the `marcaje` plugin is enabled.
+`/marcar` and its subcommands are available while the `marcaje` plugin is enabled.
 
 Restart the app after changing configuration. Run only one instance per bot token. If commands do not respond, check the process logs, token, and chat ID. If Telegram reports an existing webhook, remove it with its [deleteWebhook method](https://core.telegram.org/bots/api#deletewebhook); this app uses polling.
 

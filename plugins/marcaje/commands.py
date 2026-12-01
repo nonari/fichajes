@@ -13,20 +13,22 @@ from fichaxebot.utils import (
 from plugins.marcaje import marks
 from plugins.marcaje.config import plugin_config
 
+USAGE = "Uso: /marcar entrada|salida [HH:MM], /marcar pendientes o /marcar cancelar"
+
 
 async def mark(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.message:
         return
 
-    config = plugin_config(context.application)
-    if not context.args:
-        await update.message.reply_text("Uso: /marcar entrada|salida [HH:MM]")
+    action = context.args[0].lower().strip() if context.args else ""
+    if action in SUBCOMMANDS:
+        await SUBCOMMANDS[action](update, context)
+        return
+    if action not in {"entrada", "salida"}:
+        await update.message.reply_text(USAGE)
         return
 
-    action = context.args[0].lower().strip()
-    if action not in {"entrada", "salida"}:
-        await update.message.reply_text("Acción no reconocida. Usa 'entrada' o 'salida'.")
-        return
+    config = plugin_config(context.application)
 
     scheduled_time: Optional[datetime] = None
     if len(context.args) >= 2:
@@ -126,3 +128,6 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     marks.cancel(context.application)
     await update.message.reply_text("🗓️ Todos los marcajes programados han sido cancelados.")
+
+
+SUBCOMMANDS = {"pendientes": show_pending, "cancelar": cancel}

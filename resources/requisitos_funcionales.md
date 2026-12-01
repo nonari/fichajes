@@ -48,7 +48,7 @@ El sistema cubre las interacciones entre un único usuario autorizado y el bot d
 
 ### RF-6. Gestión de respuestas no válidas
 1. Si el usuario envía cualquier texto distinto de `Sí`, `Si` o `No` mientras se espera una respuesta, el bot solicita que se responda con una opción válida.
-2. Mensajes que comiencen por `/marcar` o `/cancelar` se gestionan por sus comandos específicos y no cuentan como respuesta a la pregunta diaria.
+2. Mensajes que comiencen por `/marcar` se gestionan por su comando específico y no cuentan como respuesta a la pregunta diaria.
 
 ### RF-7. Fichaje manual
 1. El comando `/marcar entrada|salida [HH:MM]` permite ejecutar un fichaje inmediato o programar uno futuro.
@@ -60,12 +60,12 @@ El sistema cubre las interacciones entre un único usuario autorizado y el bot d
 7. Si la validación falla o la acción no es reconocida, el bot envía un mensaje aclaratorio con el formato de uso esperado.
 
 ### RF-8. Consulta de marcajes programados
-1. El comando `/pendientes` lista todos los fichajes programados ordenados por fecha y hora.
+1. El comando `/marcar pendientes` lista todos los fichajes programados ordenados por fecha y hora.
 2. El mensaje incluye la acción (Entrada/Salida) y la hora local en formato `dd/mm HH:MM`.
 3. Si no existen marcajes programados, el bot informa de ello explícitamente.
 
 ### RF-9. Cancelación de marcajes programados
-1. El comando `/cancelar` elimina todos los marcajes programados.
+1. El comando `/marcar cancelar` elimina todos los marcajes programados.
 2. El bot confirma la cancelación o informa si no había marcajes pendientes.
 
 ### RF-10. Consulta de marcajes realizados

@@ -3,15 +3,14 @@ from telegram.ext import MessageHandler, filters
 
 from fichaxebot.config import get_config
 from plugins.marcaje import marks
-from plugins.marcaje.commands import cancel, mark, show_pending
+from plugins.marcaje.commands import mark
 from plugins.marcaje.config import NAME, parse_config
 from plugins.marcaje.question import DAILY_JOB, ask_for_check_in, process_response
 
-COMMANDS = {"marcar": mark, "pendientes": show_pending, "cancelar": cancel}
+COMMANDS = {"marcar": mark}
 COMMAND_DESCRIPTIONS = {
-    "marcar": "Fichar entrada o salida, ahora o a una hora: /marcar entrada|salida [HH:MM]",
-    "pendientes": "Marcajes programados",
-    "cancelar": "Cancelar los marcajes programados",
+    "marcar": "Fichar ahora o a una hora, ver o cancelar los programados: "
+              "/marcar entrada|salida [HH:MM] | pendientes | cancelar",
 }
 
 

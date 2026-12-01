@@ -71,7 +71,7 @@ class PluginWiringTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(register_plugins(self.app, ["marcaje"]), [])
         commands = {command for handler in self.handlers() if isinstance(handler, CommandHandler)
                     for command in handler.commands}
-        self.assertEqual(commands, {"marcar", "pendientes", "cancelar"})
+        self.assertEqual(commands, {"marcar"})
         self.assertEqual(set(self.app.bot_data[COMMAND_DESCRIPTIONS_KEY]), commands)
         self.assertIn(question.process_response,
                       [handler.callback for handler in self.handlers() if isinstance(handler, MessageHandler)])

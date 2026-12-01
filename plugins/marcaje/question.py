@@ -100,7 +100,7 @@ async def process_response(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     if response in {"sí", "si"} and awaiting:
         if marks.pending(context.application):
             await update.message.reply_text(
-                "⚠️ Ya existen marcajes programados. Cancélalos con /cancelar si deseas reiniciar."
+                "⚠️ Ya existen marcajes programados. Cancélalos con /marcar cancelar si deseas reiniciar."
             )
             context.application.bot_data[AWAITING_RESPONSE_KEY] = False
             context.application.bot_data[QUESTION_DATE_KEY] = today
