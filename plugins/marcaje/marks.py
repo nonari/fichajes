@@ -21,9 +21,10 @@ ACTIONS = ("entrada", "salida")
 
 def register(scheduler: TaskScheduler) -> None:
     # A mark missed while the bot was down must not run late, and one cut off mid-run
-    # may already be recorded in USC: report both, never repeat them.
+    # may already be recorded in USC: report both, never repeat them. A mark that fails
+    # must be reported too, or the user believes they clocked in/out when they did not.
     scheduler.register_kind(KIND, run_mark, misfire=Misfire.DISCARD_AND_NOTIFY,
-                            interrupted=Interrupted.NOTIFY, describe=describe)
+                            interrupted=Interrupted.NOTIFY, notify_errors=True, describe=describe)
 
 
 def describe(task: ScheduledTask) -> str:

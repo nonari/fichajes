@@ -1,9 +1,12 @@
 import tempfile
 import unittest
 from datetime import datetime, timedelta
+from http.client import RemoteDisconnected
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
+
+from urllib3.exceptions import ProtocolError
 
 from fichaxebot.scheduler import Misfire, TaskScheduler
 from fichaxebot.scrap_functions.mark import CheckInResult
@@ -97,3 +100,12 @@ class MarksTests(unittest.IsolatedAsyncioTestCase):
         with patch("plugins.marcaje.marks.execute_check_in_async", AsyncMock(return_value=result)):
             await fire(self.app, self.app.job_queue.of("once")[0])
         self.assertEqual(marks.pending(self.app), [])
+
+    async def test_scheduled_mark_that_raises_is_reported_to_the_chat(self):
+        marks.schedule(self.app, "salida", NOW + timedelta(hours=1))
+        crash = ProtocolError("Connection aborted.", RemoteDisconnected("Remote end closed connection"))
+        with patch("plugins.marcaje.marks.execute_check_in_async", AsyncMock(side_effect=crash)), \
+                self.assertLogs("fichaxebot.scheduler", "ERROR"):
+            await fire(self.app, self.app.job_queue.of("once")[0])
+        self.app.bot.send_message.assert_awaited_once()
+        self.assertIn("Salida el 01/10 09:00", self.app.bot.send_message.await_args.kwargs["text"])
